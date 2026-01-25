@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Leaderboard • DSA Tracker</title>
+
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  </head>
+
+  <body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+      <div class="nav-container">
+        <div class="logo">DSA Tracker</div>
+
+        <ul class="nav-links">
+          <li>
+            <a href="/">Dashboard</a>
+          </li>
+          <li>
+            <a href="/add-problem">Add Problem</a>
+          </li>
+          <li>
+            <a
+              href="/leaderboard"
+              class="{{ 'active' if request.path == '/leaderboard' else '' }}"
+            >
+              Leaderboard
+            </a>
+          </li>
+        </ul>
+      </div>
+    </nav>
+
+    <!-- CONTENT -->
+    <main class="container">
+      <!-- HEADER -->
+      <div class="leaderboard-header">
+        <h1 class="dashboard-title">Leaderboard</h1>
+        <p class="dashboard-subtitle">Rankings based on problems solved and consistency</p>
+      </div>
+
+      {% if rankings and rankings|length > 0 %}
+        <!-- STATS SUMMARY -->
+        <div class="leaderboard-stats">
+          <div class="leaderboard-stat-card">
+            <div class="leaderboard-stat-value">{{ summary.total_players if summary else rankings|length }}</div>
+            <div class="leaderboard-stat-label">Active Players</div>
+          </div>
+          <div class="leaderboard-stat-card">
+            <div class="leaderboard-stat-value">{{ summary.total_solved if summary else 0 }}</div>
+            <div class="leaderboard-stat-label">Total Solved</div>
+          </div>
+          <div class="leaderboard-stat-card">
+            <div class="leaderboard-stat-value">{{ summary.top_score if summary else (rankings[0].score if rankings else 0) }}</div>
+            <div class="leaderboard-stat-label">Top Score</div>
+          </div>
+          <div class="leaderboard-stat-card">
+            <div class="leaderboard-stat-value">{{ summary.max_streak if summary else 0 }}</div>
+            <div class="leaderboard-stat-label">Longest Streak</div>
+          </div>
+        </div>
+
+        <!-- LEADERBOARD TABLE -->
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th class="table-rank-header">Rank</th>
+                <th>User</th>
+                <th class="table-stat">Solved</th>
+                <th class="table-stat">Easy</th>
+                <th class="table-stat">Medium</th>
+                <th class="table-stat">Hard</th>
+                <th class="table-stat">Score</th>
+                <th class="table-stat">Streak</th>
+                <th class="table-stat">Success Rate</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in rankings %}
+              <tr>
+                <td class="table-rank">{{ row.rank }}</td>
+                <td class="table-username">{{ row.username }}</td>
+                <td class="table-stat">{{ row.total_solved }}</td>
+                <td class="table-stat difficulty-easy">{{ row.easy_solved }}</td>
+                <td class="table-stat difficulty-medium">{{ row.medium_solved }}</td>
+                <td class="table-stat difficulty-hard">{{ row.hard_solved }}</td>
+                <td class="table-stat score-cell">{{ row.score }}</td>
+                <td class="table-stat">{{ row.streak_days }}</td>
+                <td class="table-stat">{{ row.success_rate }}%</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <!-- SCORING INFO -->
+        <div class="card" style="margin-top: 40px;">
+          <h3 class="section-title">Scoring System</h3>
+          <p class="muted-text" style="margin-bottom: 24px;">How points are calculated</p>
+
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;">
+            <div class="stat-card">
+              <div class="stat-label">Easy</div>
+              <div class="stat-value">1 point</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Medium</div>
+              <div class="stat-value">2 points</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Hard</div>
+              <div class="stat-value">3 points</div>
+            </div>
+          </div>
+        </div>
+
+      {% else %}
+        <!-- EMPTY STATE -->
+        <div class="empty-state">
+          <h2>No Rankings Yet</h2>
+          <p>Start solving problems to appear on the leaderboard</p>
+          <a href="/add-problem" class="btn-hero" style="display: inline-block; margin-top: 24px; text-decoration: none;">Add Your First Problem</a>
+        </div>
+      {% endif %}
+    </main>
+  </body>
+</html>

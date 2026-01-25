@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Add Problem • DSA Tracker</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</head>
+
+<body>
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="logo">DSA Tracker</div>
+
+      <ul class="nav-links">
+        <li>
+          <a href="/">Dashboard</a>
+        </li>
+        <li>
+          <a href="/add-problem" class="{{ 'active' if request.path == '/add-problem' else '' }}">Add Problem</a>
+        </li>
+        <li>
+          <a href="/leaderboard">Leaderboard</a>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Page -->
+  <main class="container">
+    <div class="form-card">
+      <h2>Add New Problem</h2>
+      <p class="form-subtitle">Log your problem-solving progress</p>
+
+      <form method="POST" class="problem-form">
+        <div class="form-group">
+          <label>Problem Title *</label>
+          <input type="text" id="title" name="title" placeholder="e.g. Two Sum" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Topic *</label>
+            <select id="topic" name="topic" required>
+              <option value="">Select topic</option>
+              <option>Array</option>
+              <option>Sliding Window</option>
+              <option>Two Pointers</option>
+              <option>Hashing</option>
+              <option>Stack</option>
+              <option>Queue</option>
+              <option>Recursion</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Difficulty *</label>
+            <select id="difficulty" name="difficulty" required>
+              <option value="">Select difficulty</option>
+              <option>Easy</option>
+              <option>Medium</option>
+              <option>Hard</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Platform</label>
+            <select name="platform">
+              <option value="">Select platform</option>
+              <option>LeetCode</option>
+              <option>GFG</option>
+              <option>CodeStudio</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Result *</label>
+            <select id="result" name="result" required>
+              <option value="">Select result</option>
+              <option>Solved</option>
+              <option>Attempted</option>
+              <option>Revisit</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Problem URL</label>
+          <input type="url" name="problem_url" placeholder="https://">
+        </div>
+
+        <div class="form-group">
+          <label>Time Taken (minutes)</label>
+          <input type="number" name="time_taken" placeholder="e.g. 45">
+        </div>
+
+        <div class="form-group">
+          <label>Notes</label>
+          <textarea name="notes" rows="4" placeholder="Approach, mistakes, things to remember…"></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-primary">Add Problem</button>
+          <a href="/" class="btn-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </main>
+</body>
+</html>

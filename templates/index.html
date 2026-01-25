@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DSA Tracker</title>
+
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  </head>
+
+  <body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+      <div class="nav-container">
+        <div class="logo">DSA Tracker</div>
+
+        <ul class="nav-links">
+          <li>
+            <a href="/" class="{{ 'active' if request.path == '/' else '' }}">
+              Dashboard
+            </a>
+          </li>
+          <li>
+            <a
+              href="/add-problem"
+              class="{{ 'active' if request.path == '/add-problem' else '' }}"
+            >
+              Add Problem
+            </a>
+          </li>
+          <li>
+            <a
+              href="/leaderboard"
+              class="{{ 'active' if request.path == '/leaderboard' else '' }}"
+            >
+              Leaderboard
+            </a>
+          </li>
+        </ul>
+      </div>
+    </nav>
+
+    {% if stats and stats.total_solved > 0 %}
+      <!-- Dashboard View -->
+      <main class="dashboard-container">
+        <div class="dashboard-header">
+          <h1 class="dashboard-title">Dashboard</h1>
+          <p class="dashboard-subtitle">Track your problem-solving progress</p>
+        </div>
+
+        <!-- STATS -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <p class="stat-label">Solved</p>
+            <p class="stat-value">{{ stats.total_solved if stats else 0 }}</p>
+          </div>
+
+          <div class="stat-card">
+            <p class="stat-label">Score</p>
+            <p class="stat-value">{{ stats.score if stats else 0 }}</p>
+          </div>
+
+          <div class="stat-card">
+            <p class="stat-label">Time Spent</p>
+            <p class="stat-value">
+              {{ stats.total_time_spent if stats else 0 }} min
+            </p>
+          </div>
+
+          <div class="stat-card">
+            <p class="stat-label">Streak</p>
+            <p class="stat-value">
+              {{ stats.streak_days if stats else 0 }} days
+            </p>
+          </div>
+        </div>
+
+        <!-- CHARTS -->
+        <div class="charts-grid">
+          <div class="chart-card">
+            <h3 class="section-title">Problems by Topic</h3>
+            <canvas id="topicChart"></canvas>
+          </div>
+
+          <div class="chart-card">
+            <h3 class="section-title">Difficulty</h3>
+            <canvas id="difficultyChart"></canvas>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <h3 class="section-title">Weekly Progress</h3>
+          <canvas id="progressChart"></canvas>
+        </div>
+      </main>
+    {% else %}
+      <!-- Landing Hero -->
+      <main class="landing-hero">
+        <h1 class="hero-headline">
+          Track your <span class="accent">DSA</span> journey
+        </h1>
+        <p class="hero-subheadline">
+          A minimal platform to log problems, track progress, and build consistency in your data structures and algorithms practice.
+        </p>
+        <div class="hero-cta">
+          <a href="/add-problem" class="btn-hero">Get Started</a>
+          <a href="/leaderboard" class="btn-hero-outline">View Leaderboard</a>
+        </div>
+      </main>
+    {% endif %}
+
+    <!-- CHART JS -->
+    <script>
+      const textColor = '#9ca3af';
+      const gridColor = '#1f2937';
+      const accentColor = '#3b82f6';
+
+      /* ========== Topic Chart ========== */
+      {% if topic_dist and topic_dist|length > 0 %}
+      const topicData = {{ topic_dist | tojson | safe }};
+
+      new Chart(document.getElementById('topicChart'), {
+        type: 'bar',
+        data: {
+          labels: topicData.map(d => d.topic),
+          datasets: [{
+            data: topicData.map(d => d.count),
+            backgroundColor: '#3b82f6',
+            borderColor: '#3b82f6',
+            borderWidth: 1,
+            borderRadius: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: {
+              ticks: { color: textColor },
+              grid: { display: false, color: gridColor }
+            },
+            y: {
+              ticks: { color: textColor },
+              grid: { color: gridColor },
+              beginAtZero: true
+            }
+          }
+        }
+      });
+      {% endif %}
+
+      /* ========== Difficulty Chart ========== */
+      new Chart(document.getElementById('difficultyChart'), {
+        type: 'doughnut',
+        data: {
+          labels: ['Easy', 'Medium', 'Hard'],
+          datasets: [{
+            data: [
+              {{ difficulty_dist.get('Easy', 0) if difficulty_dist else 0 }},
+              {{ difficulty_dist.get('Medium', 0) if difficulty_dist else 0 }},
+              {{ difficulty_dist.get('Hard', 0) if difficulty_dist else 0 }}
+            ],
+            backgroundColor: [
+              '#10b981',
+              '#f59e0b',
+              '#ef4444'
+            ],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              labels: { color: textColor }
+            }
+          }
+        }
+      });
+
+      /* ========== Weekly Progress ========== */
+      {% if weekly_progress and weekly_progress|length > 0 %}
+      const progressData = {{ weekly_progress | tojson | safe }};
+
+      new Chart(document.getElementById('progressChart'), {
+        type: 'line',
+        data: {
+          labels: progressData.map(d => d.date.slice(5)),
+          datasets: [{
+            data: progressData.map(d => d.count),
+            borderColor: '#3b82f6',
+            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+            fill: true,
+            tension: 0.4,
+            pointRadius: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: {
+              ticks: { color: textColor },
+              grid: { display: false, color: gridColor }
+            },
+            y: {
+              ticks: { color: textColor },
+              grid: { color: gridColor },
+              beginAtZero: true
+            }
+          }
+        }
+      });
+      {% endif %}
+    </script>
+  </body>
+</html>
