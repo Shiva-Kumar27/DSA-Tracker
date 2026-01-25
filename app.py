@@ -120,7 +120,71 @@ def leaderboard():
     
     return render_template('leaderboard.html', rankings=enhanced_rankings, summary=summary_stats)
 
-# ============= RUN =============
+# ============= API ROUTES =============
+
+@app.route('/api/problems', methods=['GET'])
+def api_get_problems():
+    """API endpoint to get all problems"""
+    topic = request.args.get('topic')
+    difficulty = request.args.get('difficulty')
+    
+    if topic or difficulty:
+        problems = search_problems(topic=topic, difficulty=difficulty)
+    else:
+        problems = get_all_problems()
+    
+    return jsonify(problems)
+
+@app.route('/api/attempts', methods=['GET'])
+def api_get_attempts():
+    """API endpoint to get user attempts"""
+    limit = request.args.get('limit', 50, type=int)
+    attempts = get_user_attempts(DEFAULT_USER_ID, limit=limit)
+    return jsonify(attempts)
+
+@app.route('/api/stats', methods=['GET'])
+def api_get_stats():
+    """API endpoint to get user statistics"""
+    stats = get_user_stats(DEFAULT_USER_ID)
+    return jsonify(stats if stats else {})
+
+@app.route('/api/analytics/topic', methods=['GET'])
+def api_topic_distribution():
+    """API endpoint for topic distribution"""
+    data = get_topic_distribution(DEFAULT_USER_ID)
+    return jsonify(data)
+
+@app.route('/api/analytics/difficulty', methods=['GET'])
+def api_difficulty_distribution():
+    """API endpoint for difficulty distribution"""
+    data = get_difficulty_distribution(DEFAULT_USER_ID)
+    return jsonify(data)
+
+@app.route('/api/analytics/progress', methods=['GET'])
+def api_weekly_progress():
+    """API endpoint for weekly progress"""
+    weeks = request.args.get('weeks', 4, type=int)
+    data = get_weekly_progress(DEFAULT_USER_ID, weeks=weeks)
+    return jsonify(data)
+
+@app.route('/api/leaderboard', methods=['GET'])
+def api_leaderboard():
+    """API endpoint for leaderboard"""
+    limit = request.args.get('limit', 10, type=int)
+    rankings = get_leaderboard(limit=limit)
+    return jsonify(rankings)
+
+# ============= ERROR HANDLERS =============
+
+@app.errorhandler(404)
+def not_found(error):
+    return render_template('404.html'), 404
+
+@app.errorhandler(500)
+def internal_error(error):
+    return render_template('500.html'), 500
+
+# ============= RUN APPLICATION =============
 
 if __name__ == '__main__':
     app.run(debug=True, host='0.0.0.0', port=5000)

@@ -1,6 +1,6 @@
 import sqlite3
 import os
-from datetime import datetime, date
+from datetime import datetime, date, timedelta
 from typing import List, Dict, Optional, Tuple
 
 # Get the base directory (parent of db folder)
@@ -228,9 +228,8 @@ def get_leaderboard(limit: int = 10) -> List[Dict]:
 # ============= HELPER FUNCTIONS =============
 
 def update_user_stats(user_id: int, conn=None):
-    streak = calculate_streak(user_id)
-
     """Recalculate and update user statistics"""
+    streak = calculate_streak(user_id)
     should_close = False
     if conn is None:
         conn = get_db_connection()
@@ -338,10 +337,11 @@ def calculate_streak(user_id: int) -> int:
     
     streak = 1
     today = date.today()
+    yesterday = today - timedelta(days=1)
     dates_list = [datetime.strptime(d['date'], '%Y-%m-%d').date() for d in dates]
     
     # Check if solved today or yesterday
-    if dates_list[0] not in [today, today.replace(day=today.day-1)]:
+    if dates_list[0] not in [today, yesterday]:
         return 0
     
     # Count consecutive days
